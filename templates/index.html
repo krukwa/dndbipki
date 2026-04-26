@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D&D Online</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(145deg, #151522 0%, #20243b 45%, #122430 100%);
+            color: #fff;
+            min-height: 100vh;
+        }
+        .container { max-width: 1480px; margin: 0 auto; padding: 20px; }
+        header {
+            text-align: center;
+            margin-bottom: 28px;
+            padding: 24px 20px;
+            border-bottom: 2px solid rgba(233, 69, 96, 0.45);
+        }
+        h1 {
+            font-size: 2.7rem;
+            color: #ff6b81;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(255, 107, 129, 0.25);
+        }
+        .subtitle { color: #aeb6d0; }
+        .menu-section {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 22px;
+            align-items: start;
+        }
+        .card, .panel {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 107, 129, 0.22);
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+        }
+        .card { padding: 26px; }
+        .card h2, .panel h3 {
+            color: #ff758f;
+            margin-bottom: 14px;
+        }
+        .panel h3 {
+            border-bottom: 1px solid rgba(255, 107, 129, 0.2);
+            padding-bottom: 10px;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            transition: transform 0.2s ease;
+        }
+        .form-group { margin-bottom: 14px; }
+        .grid-two {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .grid-three {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            color: #bbc2da;
+            font-size: 0.92rem;
+        }
+        input[type="text"], input[type="number"], input[type="file"], select, textarea {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid rgba(255, 107, 129, 0.18);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            font-family: inherit;
+        }
+        textarea { min-height: 92px; resize: vertical; }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: rgba(255, 107, 129, 0.7);
+            background: rgba(255, 255, 255, 0.12);
+        }
+        button {
+            background: linear-gradient(135deg, #ff5e7e 0%, #e94560 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.98rem;
+            font-weight: 700;
+            padding: 12px 16px;
+        }
+        button:hover { filter: brightness(1.05); }
+        button:disabled { opacity: 0.6; cursor: not-allowed; }
+        .ghost-button {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .button-group button { flex: 1; min-width: 140px; }
+        .muted { color: #aeb6d0; font-size: 0.9rem; }
+        .game-view {
+            display: none;
+            grid-template-columns: minmax(280px, 1fr) minmax(520px, 2fr) minmax(280px, 1fr);
+            gap: 20px;
+            min-height: 82vh;
+        }
+        .game-view.active { display: grid; }
+        .left-panel, .right-panel { display: flex; flex-direction: column; gap: 18px; }
+        .panel { padding: 18px; overflow-y: auto; max-height: 82vh; }
+        .room-info {
+            background: rgba(255, 107, 129, 0.12);
+            border: 1px solid rgba(255, 107, 129, 0.35);
+            padding: 14px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+        .room-code {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #ff8ca4;
+            font-family: monospace;
+            text-align: center;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.22);
+            border-radius: 10px;
+            margin: 10px 0;
+        }
+        .role-badge {
+            margin-top: 10px;
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 999px;
+            background: rgba(255, 107, 129, 0.18);
+            border: 1px solid rgba(255, 107, 129, 0.4);
+        }
+        .player-item, .character-item, .saved-character-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 107, 129, 0.18);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 10px;
+            transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+        .character-item, .saved-character-item { cursor: pointer; }
+        .character-item:hover, .saved-character-item:hover {
+            transform: translateX(3px);
+            border-color: rgba(255, 107, 129, 0.45);
+        }
+        .character-item.selected, .saved-character-item.selected {
+            border-color: #fff;
+            background: rgba(255, 107, 129, 0.17);
+        }
+        .character-item.owned { box-shadow: inset 0 0 0 1px rgba(255, 210, 120, 0.7); }
+        .player-name, .character-name, .saved-character-name { font-weight: 700; color: #fff; }
+        .player-meta, .character-stats, .saved-character-meta { color: #b8c2dc; font-size: 0.85rem; margin-top: 4px; }
+        .avatar-preview, .library-avatar {
+            width: 78px;
+            height: 78px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid rgba(255, 107, 129, 0.7);
+            margin-bottom: 8px;
+        }
+        #gameCanvas {
+            width: 100%;
+            height: 100%;
+            min-height: 660px;
+            border: 2px solid rgba(255, 107, 129, 0.42);
+            border-radius: 14px;
+            background: #f0f0f0;
+            display: block;
+        }
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid rgba(255, 107, 129, 0.2);
+        }
+        .tab-button {
+            background: none;
+            border: none;
+            color: #aeb6d0;
+            padding: 10px 12px;
+            border-bottom: 2px solid transparent;
+            border-radius: 0;
+        }
+        .tab-button.active {
+            color: #ff8ca4;
+            border-bottom-color: #ff8ca4;
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .display-switch {
+            display: flex;
+            gap: 8px;
+            padding: 0 20px 12px;
+            flex-wrap: wrap;
+        }
+        .display-switch button.active {
+            box-shadow: inset 0 0 0 1px rgba(255,255,255,0.4);
+        }
+        .display-pane { display: none; }
+        .display-pane.active { display: block; }
+        .location-frame {
+            width: 100%;
+            height: 720px;
+            border: 1px solid rgba(255, 107, 129, 0.22);
+            border-radius: 14px;
+            background: #fff;
+        }
+        .location-list {
+            max-height: 240px;
+            overflow: auto;
+        }
+        .status-message {
+            padding: 10px 14px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+        }
+        .status-message.success { background: rgba(76, 175, 80, 0.2); color: #83df8b; border: 1px solid #4caf50; }
+        .status-message.error { background: rgba(244, 67, 54, 0.2); color: #ff8f85; border: 1px solid #f44336; }
+        .status-message.info { background: rgba(33, 150, 243, 0.2); color: #8bd2ff; border: 1px solid #2196f3; }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.76);
+            backdrop-filter: blur(6px);
+        }
+        .modal.active { display: flex; justify-content: center; align-items: center; }
+        .modal-content {
+            background: #171b2d;
+            border: 2px solid rgba(255, 107, 129, 0.6);
+            border-radius: 18px;
+            width: min(1320px, 96vw);
+            max-height: 92vh;
+            overflow-y: auto;
+            padding: 24px;
+        }
+        .modal-grid {
+            display: grid;
+            grid-template-columns: 300px 1fr 360px;
+            gap: 18px;
+            align-items: start;
+        }
+        .close-button {
+            float: right;
+            font-size: 28px;
+            font-weight: 700;
+            color: #ff8ca4;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0;
+            width: auto;
+        }
+        .sheet-section {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 107, 129, 0.16);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 14px;
+        }
+        .sheet-section h4 {
+            color: #ff8ca4;
+            margin-bottom: 10px;
+        }
+        .reference-links {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .reference-links button, .reference-links a {
+            text-decoration: none;
+            text-align: center;
+            display: inline-block;
+        }
+        #dndReferenceFrame {
+            width: 100%;
+            height: 520px;
+            border: 1px solid rgba(255, 107, 129, 0.18);
+            border-radius: 12px;
+            background: #fff;
+        }
+        .card-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 14px;
+        }
+        .card-actions button { flex: 1; }
+        @media (max-width: 1200px) {
+            .menu-section { grid-template-columns: 1fr; }
+            .game-view { grid-template-columns: 1fr; }
+            .panel { max-height: none; }
+            .modal-grid { grid-template-columns: 1fr; }
+            #dndReferenceFrame { height: 360px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="mainMenu">
+            <header>
+                <h1>D&D Online</h1>
+                <p class="subtitle">Комнаты, поле боя и библиотека листов персонажей перед сессией</p>
+            </header>
+
+            <div class="menu-section">
+                <div class="card">
+                    <h2>Создать комнату</h2>
+                    <div class="form-group">
+                        <label>Имя кампании</label>
+                        <input type="text" id="campaignName" placeholder="Тайны старой крепости">
+                    </div>
+                    <div class="form-group">
+                        <label>Имя мастера</label>
+                        <input type="text" id="dmName" placeholder="Мастер">
+                    </div>
+                    <div class="form-group">
+                        <label>Шаблон стартовой карты</label>
+                        <select id="roomTemplate"></select>
+                    </div>
+                    <div class="grid-two">
+                        <div class="form-group">
+                            <label>Ширина</label>
+                            <input type="number" id="roomGridWidth" value="12" min="5" max="40">
+                        </div>
+                        <div class="form-group">
+                            <label>Высота</label>
+                            <input type="number" id="roomGridHeight" value="12" min="5" max="40">
+                        </div>
+                    </div>
+                    <button onclick="createRoom()">Создать комнату</button>
+                </div>
+
+                <div class="card">
+                    <h2>Присоединиться к комнате</h2>
+                    <div class="form-group">
+                        <label>Код комнаты</label>
+                        <input type="text" id="roomCode" placeholder="ABC123" maxlength="6">
+                    </div>
+                    <div class="form-group">
+                        <label>Ваше имя</label>
+                        <input type="text" id="playerName" placeholder="Имя игрока">
+                    </div>
+                    <div class="form-group">
+                        <label>Готовый персонаж</label>
+                        <select id="joinSavedCharacter">
+                            <option value="">Подключиться без готового персонажа</option>
+                        </select>
+                    </div>
+                    <div class="muted">Сначала можно открыть библиотеку, заполнить лист и затем выбрать его перед входом.</div>
+                    <div class="card-actions">
+                        <button onclick="joinRoom()">Присоединиться</button>
+                        <button class="ghost-button" onclick="openSavedCharacterModal(false)">Мои персонажи</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>База dnd.su</h2>
+                    <p class="muted" style="margin-bottom: 14px;">
+                        Для игрока будет встроенная панель со справочником и быстрыми разделами.
+                        Если встроенный просмотр упрётся в ограничения сайта, кнопки ниже всё равно откроют базу в новой вкладке.
+                    </p>
+                    <div class="reference-links">
+                        <button type="button" onclick="window.open('https://dnd.su/', '_blank')">Главная</button>
+                        <button type="button" onclick="window.open('https://dnd.su/spells/', '_blank')">Заклинания</button>
+                        <button type="button" onclick="window.open('https://dnd.su/backgrounds/', '_blank')">Предыстории</button>
+                        <button type="button" onclick="window.open('https://dnd.su/articles/inventory/', '_blank')">Инвентарь</button>
+                    </div>
+                    <button class="ghost-button" onclick="openSavedCharacterModal(false)">Открыть лист и справочник</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="gameView" class="game-view">
+            <div class="left-panel">
+                <div class="panel">
+                    <div class="room-info">
+                        <div>Комната</div>
+                        <div class="room-code" id="roomCodeDisplay">-</div>
+                        <div class="muted">Адрес сервера</div>
+                        <div id="serverAddress" style="word-break: break-all; margin-top: 6px;"></div>
+                        <div id="roleBadge" class="role-badge">Роль: игрок</div>
+                    </div>
+                    <h3>Игроки</h3>
+                    <div id="playersList"></div>
+                </div>
+
+                <div class="panel">
+                    <h3 id="charactersHeader">Персонажи</h3>
+                    <button id="createCharacterButton" onclick="openCharacterCreator()" style="width: 100%; margin-bottom: 15px;">
+                        + Новый персонаж
+                    </button>
+                    <div id="charactersList"></div>
+                </div>
+            </div>
+
+            <div class="panel" style="padding: 0;">
+                <h3 style="margin: 20px 20px 10px;">Карта кампании</h3>
+                <div class="display-switch">
+                    <button id="battleDisplayButton" class="active" onclick="switchMapDisplay('battle')">Поле боя</button>
+                    <button id="locationDisplayButton" onclick="switchMapDisplay('location')">Город / деревня</button>
+                </div>
+                <div id="battleMapDisplay" class="display-pane active" style="position: relative; overflow: auto; padding: 0 20px 20px;">
+                    <canvas id="gameCanvas"></canvas>
+                </div>
+                <div id="campaignLocationDisplay" class="display-pane" style="padding: 0 20px 20px;">
+                    <div class="room-info" style="margin-bottom: 12px;">
+                        <div id="activeLocationTitle">Активная локация не выбрана</div>
+                        <div class="muted" id="activeLocationMeta" style="margin-top: 6px;">Мастер может сохранить URL генератора Watabou как локацию кампании.</div>
+                        <div class="button-group" style="margin-top: 10px;">
+                            <button type="button" id="openActiveLocationButton" class="ghost-button" onclick="openActiveLocationInNewTab()">Открыть в новой вкладке</button>
+                        </div>
+                    </div>
+                    <iframe id="campaignLocationFrame" class="location-frame" src="about:blank" title="Campaign location"></iframe>
+                </div>
+            </div>
+
+            <div class="right-panel">
+                <div class="panel" id="dmControlsPanel">
+                    <div class="tabs">
+                        <button class="tab-button active" id="dmMapTabButton" onclick="switchTab('map', this)">Карта</button>
+                        <button class="tab-button" onclick="switchTab('settings', this)">Параметры</button>
+                        <button class="tab-button" onclick="switchTab('atlas', this)">Города</button>
+                    </div>
+                    <div id="mapTab" class="tab-content active">
+                        <div class="form-group">
+                            <label>Загрузить изображение карты</label>
+                            <input type="file" id="mapFile" accept="image/*" data-dm-only="true">
+                        </div>
+                        <button onclick="uploadMap()" style="width: 100%; margin-bottom: 12px;" data-dm-only="true">Загрузить карту</button>
+                        <div class="form-group">
+                            <label>Выбрать шаблон карты</label>
+                            <select id="mapTemplate" data-dm-only="true"></select>
+                        </div>
+                        <button onclick="generateRandomMap()" style="width: 100%; margin-bottom: 12px;" data-dm-only="true">Применить шаблон</button>
+                        <div class="form-group">
+                            <label>Рисование поверх карты</label>
+                            <select id="drawBrush" data-dm-only="true">
+                                <option value="floor">Пол</option>
+                                <option value="wall">Стена</option>
+                                <option value="water">Вода</option>
+                                <option value="grass">Трава</option>
+                                <option value="lava">Лава</option>
+                                <option value="erase">Ластик</option>
+                            </select>
+                        </div>
+                        <button id="drawModeToggle" onclick="toggleDrawMode()" style="width: 100%;" data-dm-only="true">Рисование: выкл</button>
+                        <div class="muted" style="margin-top: 10px;">В режиме рисования мастер кликает и тянет мышью по клеткам.</div>
+                    </div>
+                    <div id="settingsTab" class="tab-content">
+                        <div class="grid-two">
+                            <div class="form-group">
+                                <label>Ширина</label>
+                                <input type="number" id="gridWidth" value="12" min="5" max="40" data-dm-only="true">
+                            </div>
+                            <div class="form-group">
+                                <label>Высота</label>
+                                <input type="number" id="gridHeight" value="12" min="5" max="40" data-dm-only="true">
+                            </div>
+                        </div>
+                        <button onclick="applyGridSize()" style="width: 100%;" data-dm-only="true">Применить размер сетки</button>
+                    </div>
+                    <div id="atlasTab" class="tab-content">
+                        <div class="sheet-section">
+                            <h4>Watabou</h4>
+                            <div class="button-group" style="margin-bottom: 10px;">
+                                <button type="button" onclick="openWatabouGenerator('city')">Открыть City</button>
+                                <button type="button" onclick="openWatabouGenerator('village')">Открыть Village</button>
+                            </div>
+                            <div class="muted">
+                                Отредактируйте карту у Watabou, затем вставьте текущий URL ниже и сохраните локацию кампании.
+                            </div>
+                        </div>
+                        <div class="sheet-section">
+                            <h4>Сохранить локацию</h4>
+                            <div class="form-group">
+                                <label>Название</label>
+                                <input type="text" id="campaignLocationName" placeholder="Столица, Рыбацкая деревня...">
+                            </div>
+                            <div class="grid-two">
+                                <div class="form-group">
+                                    <label>Тип</label>
+                                    <select id="campaignLocationKind">
+                                        <option value="city">Город</option>
+                                        <option value="village">Деревня</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Сделать активной</label>
+                                    <select id="campaignLocationMakeActive">
+                                        <option value="yes">Да</option>
+                                        <option value="no">Нет</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>URL генератора Watabou</label>
+                                <input type="text" id="campaignLocationUrl" placeholder="https://watabou.github.io/city-generator/?...">
+                            </div>
+                            <div class="form-group">
+                                <label>Заметки</label>
+                                <textarea id="campaignLocationNotes" placeholder="Что это за место, чем важно для кампании..."></textarea>
+                            </div>
+                            <div class="button-group">
+                                <button onclick="saveCampaignLocation()">Сохранить локацию</button>
+                                <button class="ghost-button" onclick="clearCampaignLocationForm()">Очистить</button>
+                            </div>
+                        </div>
+                        <div class="sheet-section">
+                            <h4>Локации кампании</h4>
+                            <div id="campaignLocationsList" class="location-list"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel" id="playerPanel" style="display:none;">
+                    <h3>Игрок</h3>
+                    <div class="button-group" style="margin-bottom: 12px;">
+                        <button onclick="openSavedCharacterModal(true)">Лист персонажа</button>
+                        <button type="button" class="ghost-button" style="flex:1;" onclick="window.open('https://dnd.su/', '_blank')">Открыть dnd.su</button>
+                    </div>
+                    <div class="muted" style="line-height: 1.5;">
+                        Здесь собраны инструменты игрока: библиотека листов, выбор готового персонажа и быстрый доступ к справочнику D&D.
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>Информация</h3>
+                    <div id="characterInfo" class="muted">Выберите персонажа для просмотра информации.</div>
+                </div>
+
+                <button onclick="leaveGame()" style="width: 100%; background: #5f6476;">Выход</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="characterModal" class="modal">
+        <div class="modal-content" style="width:min(560px, 94vw);">
+            <button class="close-button" onclick="closeCharacterModal()">&times;</button>
+            <h2 style="color:#ff758f; margin-bottom: 16px;">Быстрое создание персонажа</h2>
+            <div id="charOwnerHint" class="muted" style="margin-bottom: 18px;"></div>
+            <div class="form-group">
+                <label>Имя персонажа</label>
+                <input type="text" id="charName" placeholder="Артур">
+            </div>
+            <div class="grid-two">
+                <div class="form-group">
+                    <label>Уровень</label>
+                    <input type="number" id="charLevel" value="1" min="1" max="20">
+                </div>
+                <div class="form-group">
+                    <label>AC</label>
+                    <input type="number" id="charAC" value="10" min="1" max="50">
+                </div>
+            </div>
+            <div class="grid-two">
+                <div class="form-group">
+                    <label>HP</label>
+                    <input type="number" id="charHP" value="10" min="1" max="999">
+                </div>
+                <div class="form-group">
+                    <label>Скорость</label>
+                    <input type="number" id="charSpeed" value="30" min="0" max="120">
+                </div>
+            </div>
+            <div class="grid-two">
+                <div class="form-group">
+                    <label>Раса</label>
+                    <input type="text" id="charRace" placeholder="Человек">
+                </div>
+                <div class="form-group">
+                    <label>Класс</label>
+                    <input type="text" id="charClass" placeholder="Воин">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Предыстория</label>
+                <input type="text" id="charBackground" placeholder="Народный герой">
+            </div>
+            <div class="form-group" id="isNpcRow" style="display:none;">
+                <label style="display:flex; align-items:center; gap:10px; color:#ddd;">
+                    <input type="checkbox" id="isNpc">
+                    Создать как NPC или монстра мастера
+                </label>
+            </div>
+            <div class="form-group">
+                <label>Характеристики</label>
+                <div class="grid-three">
+                    <input type="number" id="statStr" value="10" min="1" max="30" placeholder="STR">
+                    <input type="number" id="statDex" value="10" min="1" max="30" placeholder="DEX">
+                    <input type="number" id="statCon" value="10" min="1" max="30" placeholder="CON">
+                    <input type="number" id="statInt" value="10" min="1" max="30" placeholder="INT">
+                    <input type="number" id="statWis" value="10" min="1" max="30" placeholder="WIS">
+                    <input type="number" id="statCha" value="10" min="1" max="30" placeholder="CHA">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Аватарка</label>
+                <input type="file" id="avatarFile" accept="image/*">
+                <div id="avatarPreview" style="margin-top: 10px;"></div>
+            </div>
+            <div class="button-group">
+                <button onclick="createCharacter()">Создать</button>
+                <button class="ghost-button" onclick="closeCharacterModal()">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="savedCharacterModal" class="modal">
+        <div class="modal-content">
+            <button class="close-button" onclick="closeSavedCharacterModal()">&times;</button>
+            <h2 style="color:#ff758f; margin-bottom: 8px;">Библиотека персонажей</h2>
+            <div class="muted" style="margin-bottom: 18px;">
+                Здесь можно заранее собрать базовый интерактивный лист, сохранить его и затем подключить к игре.
+            </div>
+
+            <div class="modal-grid">
+                <div>
+                    <div class="sheet-section">
+                        <h4>Сохранённые листы</h4>
+                        <div class="button-group" style="margin-bottom: 12px;">
+                            <button onclick="startNewSavedCharacter()">Новый лист</button>
+                            <button class="ghost-button" onclick="loadSavedCharacters()">Обновить</button>
+                        </div>
+                        <div id="savedCharactersList"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="sheet-section">
+                        <h4>Основные данные</h4>
+                        <div class="grid-two">
+                            <div class="form-group">
+                                <label>Имя персонажа</label>
+                                <input type="text" id="savedName" placeholder="Элдриан">
+                            </div>
+                            <div class="form-group">
+                                <label>Раса</label>
+                                <input type="text" id="savedRace" placeholder="Эльф">
+                            </div>
+                        </div>
+                        <div class="grid-two">
+                            <div class="form-group">
+                                <label>Класс</label>
+                                <input type="text" id="savedClass" placeholder="Волшебник">
+                            </div>
+                            <div class="form-group">
+                                <label>Предыстория</label>
+                                <input type="text" id="savedBackground" placeholder="Мудрец">
+                            </div>
+                        </div>
+                        <div class="grid-three">
+                            <div class="form-group">
+                                <label>Уровень</label>
+                                <input type="number" id="savedLevel" value="1" min="1" max="20">
+                            </div>
+                            <div class="form-group">
+                                <label>AC</label>
+                                <input type="number" id="savedAC" value="10" min="1" max="50">
+                            </div>
+                            <div class="form-group">
+                                <label>Скорость</label>
+                                <input type="number" id="savedSpeed" value="30" min="0" max="120">
+                            </div>
+                        </div>
+                        <div class="grid-two">
+                            <div class="form-group">
+                                <label>HP</label>
+                                <input type="number" id="savedHP" value="10" min="1" max="999">
+                            </div>
+                            <div class="form-group">
+                                <label>Макс. HP</label>
+                                <input type="number" id="savedMaxHP" value="10" min="1" max="999">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sheet-section">
+                        <h4>Характеристики</h4>
+                        <div class="grid-three">
+                            <div class="form-group"><label>STR</label><input type="number" id="savedStatStr" value="10" min="1" max="30"></div>
+                            <div class="form-group"><label>DEX</label><input type="number" id="savedStatDex" value="10" min="1" max="30"></div>
+                            <div class="form-group"><label>CON</label><input type="number" id="savedStatCon" value="10" min="1" max="30"></div>
+                            <div class="form-group"><label>INT</label><input type="number" id="savedStatInt" value="10" min="1" max="30"></div>
+                            <div class="form-group"><label>WIS</label><input type="number" id="savedStatWis" value="10" min="1" max="30"></div>
+                            <div class="form-group"><label>CHA</label><input type="number" id="savedStatCha" value="10" min="1" max="30"></div>
+                        </div>
+                    </div>
+
+                    <div class="sheet-section">
+                        <h4>Инвентарь и заметки</h4>
+                        <div class="form-group">
+                            <label>Инвентарь</label>
+                            <textarea id="savedEquipment" placeholder="Рюкзак, факелы, верёвка..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Заклинания и умения</label>
+                            <textarea id="savedSpells" placeholder="Волшебная стрела, обнаружение магии..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Заметки</label>
+                            <textarea id="savedNotes" placeholder="Черты характера, сюжетные связи, особенности..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="sheet-section">
+                        <h4>Аватар</h4>
+                        <input type="file" id="savedAvatarFile" accept="image/*">
+                        <div id="savedAvatarPreview" style="margin-top: 12px;"></div>
+                    </div>
+
+                    <div class="button-group">
+                        <button onclick="saveCurrentSavedCharacter()">Сохранить лист</button>
+                        <button class="ghost-button" onclick="connectSelectedSavedCharacterToGame()">Подключить к игре</button>
+                        <button class="ghost-button" onclick="deleteCurrentSavedCharacter()">Удалить</button>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="sheet-section">
+                        <h4>Справочник dnd.su</h4>
+                        <div class="reference-links">
+                            <button type="button" onclick="setDndReference('https://dnd.su/')">Главная</button>
+                            <button type="button" onclick="setDndReference('https://dnd.su/spells/')">Заклинания</button>
+                            <button type="button" onclick="setDndReference('https://dnd.su/backgrounds/')">Предыстории</button>
+                            <button type="button" onclick="setDndReference('https://dnd.su/articles/inventory/')">Инвентарь</button>
+                            <button type="button" onclick="setDndReference('https://next.dnd.su/mechanics/')">Механики</button>
+                            <button type="button" class="ghost-button" onclick="window.open('https://dnd.su/', '_blank')">Открыть отдельно</button>
+                        </div>
+                        <iframe id="dndReferenceFrame" src="https://dnd.su/" title="DnD.su"></iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="/static/game.js"></script>
+</body>
+</html>
